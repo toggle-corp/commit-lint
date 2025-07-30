@@ -21,15 +21,23 @@ main() {
   COMMIT_LIST=`/usr/bin/git log --pretty=format:%s __ci_base..__ci_pr`
 
   FIXUP_COUNT=`echo $COMMIT_LIST | grep fixup! | wc -l || true`
-  echo "Fixup! commits: $FIXUP_COUNT"
+  echo "fixup! commits: $FIXUP_COUNT"
   if [[ "$FIXUP_COUNT" -gt "0" ]]; then
     /usr/bin/git log --pretty=format:%s __ci_base..__ci_pr | grep fixup!
     echo "failing..."
     exit 1
   fi
 
+  AMEND_COUNT=`echo $COMMIT_LIST | grep amend! | wc -l || true`
+  echo "amend! commits: $AMEND_COUNT"
+  if [[ "$AMEND_COUNT" -gt "0" ]]; then
+    /usr/bin/git log --pretty=format:%s __ci_base..__ci_pr | grep amend!
+    echo "failing..."
+    exit 1
+  fi
+
   SQUASH_COUNT=`echo $COMMIT_LIST | grep squash! | wc -l || true`
-  echo "Squash! commits: $SQUASH_COUNT"
+  echo "squash! commits: $SQUASH_COUNT"
   if [[ "$SQUASH_COUNT" -gt "0" ]]; then
     /usr/bin/git log --pretty=format:%s __ci_base..__ci_pr | grep squash!
     echo "failing..."
