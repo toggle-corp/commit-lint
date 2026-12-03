@@ -46,6 +46,44 @@ branch with `fixup!` commits.
 
 [![PR merge blocked](images/block-fixup-example.png?raw=true)](images/block-fixup-example.png?raw=true)
 
+## Inputs
+
+| Input | Default | Description |
+| --- | --- | --- |
+| `run_conventional_check` | `false` | After the fixup check, check the PR commit messages with [commitizen](https://commitizen-tools.github.io/commitizen/) (`cz check`). |
+
+### Conventional Commits check
+
+```yaml
+name: Git Checks
+
+on: [pull_request]
+
+jobs:
+  commit-lint:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+    - uses: toggle-corp/commit-lint@v2.1.0
+      with:
+        run_conventional_check: true
+```
+
+- Checks the commits in the PR only (`__ci_base..__ci_pr`, the same range as the
+  fixup check). The action fetches them itself, so `actions/checkout` needs no
+  `fetch-depth`.
+- Installs uv with `astral-sh/setup-uv` and runs a pinned commitizen with `uvx`.
+  uv stays on `PATH` for later steps of the job.
+- Uses the project's commitizen config when there is one (`pyproject.toml`
+  `[tool.commitizen]`, `.cz.toml`, `cz.toml`, `.cz.json`, `.cz.yaml`, ...).
+  Without one, it checks against the Conventional Commits rules.
+- Only the rules built into commitizen work (`cz_conventional_commits`,
+  `cz_jira`, `cz_customize`). Third-party `cz` plugins are not installed, so a
+  config that names one fails the check.
+- Merge and revert commits with git's default subjects (`Merge ...`,
+  `Revert ...`) pass.
+
 ## Why
 
 Change Requests are part of a Pull Request code review. There are multiple

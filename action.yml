@@ -1,9 +1,26 @@
 name: 'Block fixup commit merge'
-description: 'Block merge of Pull Requests containing fixup commits, so you do not forget to squash/autosquash.'
+description: 'Block merge of Pull Requests containing fixup commits, so you do not forget to squash/autosquash. Optionally check commit messages with commitizen.'
 author: 'Brad Erickson'
+inputs:
+  run_conventional_check:
+    description: "Also check the PR commit messages with commitizen (cz check). Uses the project's commitizen config when present, else the Conventional Commits defaults. Only built-in commitizen rules are supported; third-party cz plugins are not installed."
+    required: false
+    default: 'false'
 runs:
-  using: 'docker'
-  image: 'Dockerfile'
+  using: 'composite'
+  steps:
+    - name: Block fixup commits
+      shell: bash
+      run: '"${GITHUB_ACTION_PATH}/entrypoint.sh"'
+    - name: Set up uv
+      if: inputs.run_conventional_check == 'true'
+      uses: astral-sh/setup-uv@v10.4.0
+      with:
+        enable-cache: false
+    - name: Check Conventional Commits
+      if: inputs.run_conventional_check == 'true'
+      shell: bash
+      run: '"${GITHUB_ACTION_PATH}/conventional-check.sh"'
 branding:
   icon: 'scissors'
   color: 'orange'
